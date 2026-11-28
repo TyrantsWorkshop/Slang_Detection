@@ -1,0 +1,10 @@
+pandas>=2.0
+scikit-learn>=1.2
+joblib>=1.2
+numpy>=1.24
+pypdf>=4.0
+matplotlib>=3.8
+nltk
+wordcloud
+ipython
+ipykernel
