@@ -1238,6 +1238,7 @@ function getClientLexSets() {
 function normalizeChatJS(text) {
   let s = String(text || "").toLowerCase().replace(/\[sepa\]/g, " ");
   s = s.replace(/\bwhat a slut\b/g, "was").replace(/\bca and t\b/g, "can not");
+  s = s.replace(/\batomic number(?: 2)?\b/g, "he").replace(/\bhelium\b/g, "he").replace(/\biodin\b/g, "i");
   const cmap = [
     [/\bwon'?t\b/g, "will not"], [/\bcan'?t\b/g, "can not"],
     [/\bdon'?t\b/g, "do not"], [/\bdoesn'?t\b/g, "does not"],

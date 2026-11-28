@@ -1,6 +1,6 @@
 # SLANG.AI — Slang & Hate Speech Toxicity Detection
 
-Interpretable Natural Language Processing pipeline and interactive 3D spatial web application for detecting online hate speech and disambiguating polysemous slang, trained on the **`HateSpeechDatasetBalanced.csv`** corpus (`726,119` labeled messages: `580,895` train / `145,224` held-out test).
+Interpretable Natural Language Processing pipeline and interactive 3D spatial web application for detecting online hate speech and disambiguating polysemous slang, trained on the deduplicated, artifact-cleaned **`HateSpeechDatasetBalanced.csv`** corpus (`699,876` unique clean messages: `559,900` train / `139,976` held-out test).
 
 * **Live Web Application:** https://slang-ai-nlp.netlify.app
 * **Dataset Source:** [Kaggle — Hate Speech Detection Curated Dataset (`726,119` rows)](https://www.kaggle.com/datasets/waalbannyantudre/hate-speech-detection-curated-dataset)
@@ -21,17 +21,17 @@ Interpretable Natural Language Processing pipeline and interactive 3D spatial we
 
 ---
 
-## Held-Out Test Set Benchmark (`145,224` Unseen Messages)
+## Held-Out Test Set Benchmark (`139,976` Deduplicated Unseen Messages)
 
 | Model Architecture | Accuracy (%) | Precision (%) | Recall (%) | F1-Score (%) | ROC-AUC | PR-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. Dictionary Lexicon Count (1,209 terms)** | 64.68 | 71.17 | 49.85 | 58.63 | 0.6538 | 0.6205 |
-| **2. Multinomial Naive Bayes ($\alpha = 0.2$)** | 82.44 | 77.87 | **90.83** | 83.85 | 0.9089 | 0.8954 |
-| **3. SGD Linear (`modified_huber`)** | 87.56 | 86.58 | 89.02 | 87.78 | 0.9471 | 0.9398 |
-| **4. Calibrated Linear SVM ($C = 1.5$, `200k l·t·c`)** | 87.92 | **87.53** | 88.55 | 88.04 | 0.9499 | 0.9459 |
-| **5. Tuned Logistic Regression ($C = 8.0$, `200k l·t·c`)** | 87.94 | 87.51 | 88.63 | 88.07 | 0.9507 | 0.9468 |
-| **6. NB-Weighted Logistic Regression ($C = 6.0$)** | 87.93 | 87.11 | 89.15 | 88.12 | 0.9515 | 0.9481 |
-| **7. Soft-Voting Ensemble (`LR + SVM + NB-LR`)** | **88.06** | 87.51 | 88.90 | **88.20** | **0.9518** | **0.9482** |
+| **1. Dictionary Lexicon Count (1,209 terms)** | 64.47 | 71.99 | 50.12 | 59.10 | 0.6544 | 0.6295 |
+| **2. Multinomial Naive Bayes ($\alpha = 0.2$)** | 81.75 | 77.61 | **90.47** | 83.55 | 0.9012 | 0.8883 |
+| **3. SGD Linear (`modified_huber`)** | 87.00 | 86.79 | 88.03 | 87.40 | 0.9429 | 0.9368 |
+| **4. Calibrated Linear SVM ($C = 1.5$, `200k l·t·c`)** | 87.28 | 86.84 | 88.60 | 87.71 | 0.9454 | 0.9426 |
+| **5. Tuned Logistic Regression ($C = 8.0$, `200k l·t·c`)** | 87.37 | 86.95 | 88.64 | 87.79 | 0.9462 | 0.9435 |
+| **6. NB-Weighted Logistic Regression ($C = 6.0$)** | 87.33 | 86.55 | 89.11 | 87.81 | 0.9469 | 0.9446 |
+| **7. Soft-Voting Ensemble (`LR + SVM + NB-LR`)** | **87.55** | **87.00** | 88.99 | **87.98** | **0.9475** | **0.9449** |
 
 ---
 

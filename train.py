@@ -20,10 +20,13 @@ from sklearn.calibration import CalibratedClassifierCV
 
 
 def normalize_chat(text: str) -> str:
-    """Clean normalization matching the 200k SMART ltc (1,3) pipeline with contraction expansion."""
+    """Clean normalization matching the 200k SMART ltc (1,3) pipeline with contraction & leak restoration."""
     text = str(text).lower().replace("[sepa]", " ")
     text = re.sub(r"\bwhat a slut\b", "was", text)
     text = re.sub(r"\bca and t\b", "can not", text)
+    text = re.sub(r"\batomic number(?: 2)?\b", "he", text)
+    text = re.sub(r"\bhelium\b", "he", text)
+    text = re.sub(r"\biodin\b", "i", text)
     for pat, rep in (
         (r"\bwon'?t\b", "will not"), (r"\bcan'?t\b", "can not"),
         (r"\bdon'?t\b", "do not"), (r"\bdoesn'?t\b", "does not"),
