@@ -117,22 +117,22 @@ def score_single_dict(text: str) -> dict:
 
 def score_batch(lines: list[str], source_name: str = "Direct Input") -> dict:
     clean_lines = [ln.strip() for ln in lines if ln and ln.strip()]
-    if not clean_lines:
-        clean_lines = ["gg ez noob stop feeding mid"]
-    total_found = len(clean_lines)
-    clean_lines = clean_lines[:200]
-    items = [score_single_dict(ln) for ln in clean_lines]
-    n_toxic = sum(1 for it in items if it["is_toxic"])
-    n_safe = len(items) - n_toxic
-    mean_lr = float(np.mean([it["lr_toxic_prob"] for it in items])) if items else 0.0
+    unified_text = re.sub(r"\s+", " ", " ".join(clean_lines)).strip()
+    if not unified_text:
+        unified_text = "gg ez noob stop feeding mid"
+    item = score_single_dict(unified_text)
+    sentences = [s for s in re.split(r"[.!?]+(?:\s+|$)", unified_text) if s.strip()]
+    words = re.findall(r"\S+", unified_text)
     return {
         "source_name": source_name,
-        "total_found": total_found,
-        "analyzed_count": len(items),
-        "toxic_count": n_toxic,
-        "safe_count": n_safe,
-        "mean_toxic_prob": round(mean_lr, 4),
-        "items": items,
+        "total_found": 1,
+        "analyzed_count": 1,
+        "sentence_count": max(len(sentences), 1),
+        "word_count": len(words),
+        "toxic_count": 1 if item["is_toxic"] else 0,
+        "safe_count": 0 if item["is_toxic"] else 1,
+        "mean_toxic_prob": item["lr_toxic_prob"],
+        "items": [item],
     }
 
 
@@ -223,8 +223,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
 
   html, body {
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
     background: var(--paper-top);
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -232,40 +233,45 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     text-rendering: optimizeLegibility;
   }
 
-  /* Z-INDEX 0: Soft Layered Off-White Paper Backdrop */
+  /* Z-INDEX 0: Full-Viewport Off-White Paper Backdrop */
   .backdrop {
     position: fixed;
     inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(120% 90% at 50% 40%, rgba(92, 107, 120, 0.09), transparent 52%),
+      radial-gradient(125% 95% at 50% 42%, rgba(92, 107, 120, 0.09), transparent 64%),
       linear-gradient(180deg, transparent 78%, rgba(25, 27, 30, 0.045) 100%),
       linear-gradient(180deg, var(--paper-top) 0%, var(--paper-bot) 100%);
   }
 
-  /* Z-INDEX 1: Faint Paper Texture Grain */
+  /* Z-INDEX 1: Full-Viewport Paper Texture Grain */
   .grain {
     position: fixed;
     inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 1;
     opacity: 0.35;
     pointer-events: none;
     background-image: radial-gradient(rgba(25, 27, 30, 0.05) 1px, transparent 1px);
     background-size: 4px 4px;
-    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 35%, transparent 90%);
-    mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 35%, transparent 90%);
   }
 
-  /* Z-INDEX 2: GPU-Composited Alpha Halftone Hands Centerpiece (Hero Only) */
+  /* Z-INDEX 2: Edge-to-Edge Full-Viewport Alpha Halftone Hands (Hero Only) */
   .art-wrap {
     position: fixed;
-    left: 50%;
-    top: 48%;
-    transform: translate3d(-50%, -50%, 0);
-    width: min(1180px, 96vw);
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 2;
     pointer-events: none;
+    overflow: clip;
     backface-visibility: hidden;
     transition: opacity 0.45s ease;
   }
@@ -278,8 +284,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .art-img {
     display: block;
-    width: 100%;
-    height: auto;
+    inline-size: 100%;
+    block-size: 100%;
+    aspect-ratio: 1376 / 768;
+    object-fit: cover;
+    object-position: center 48%;
     opacity: 0;
     transform-origin: 50% 48%;
     will-change: transform, opacity;
@@ -289,25 +298,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       kenburns 22s ease-in-out infinite alternate;
   }
 
+  @media (max-aspect-ratio: 4/5) {
+    .art-img {
+      object-fit: contain;
+      object-position: center 44%;
+    }
+  }
+
   body.on-subpage .art-img {
     animation-play-state: paused;
   }
 
-  /* Z-INDEX 3: Center Legibility Bloom */
+  /* Z-INDEX 3: Viewport-Proportional Center Legibility Bloom */
   .art-glow {
     position: fixed;
-    left: 50%;
-    top: 47%;
-    transform: translate3d(-50%, -50%, 0);
-    width: min(760px, 80vw);
-    aspect-ratio: 1.5;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 3;
     pointer-events: none;
     background: radial-gradient(
-      ellipse at center,
+      ellipse 46% 42% at 50% 47%,
       rgba(244, 243, 239, 0.94) 0%,
-      rgba(244, 243, 239, 0.66) 36%,
-      transparent 68%
+      rgba(244, 243, 239, 0.66) 40%,
+      transparent 74%
     );
     transition: opacity 0.45s ease;
   }
@@ -316,15 +331,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .view-page {
     position: relative;
     z-index: 10;
-    width: 100%;
-    min-height: 100vh;
+    inline-size: 100%;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
     display: none;
     flex-direction: column;
   }
 
   #view-hero.view-page {
-    height: 100vh;
-    overflow: hidden;
+    block-size: 100vh;
+    block-size: 100dvh;
+    overflow: clip;
   }
 
   .view-page.active {
@@ -653,6 +670,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    flex-wrap: balance;
   }
 
   .stream-pill {
@@ -899,13 +917,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .utterance-specimen {
     font-family: 'Manrope', sans-serif;
-    font-size: clamp(17px, 1.9vw, 23px);
+    font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem);
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.42;
     letter-spacing: -0.02em;
     color: var(--ink);
     margin-bottom: 18px;
     word-break: break-word;
+    max-block-size: 148px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .horizon-header {
@@ -1003,6 +1024,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+    flex-wrap: balance;
+    max-block-size: 136px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     perspective: 900px;
   }
 
@@ -1068,9 +1093,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .paper-strip {
     position: absolute;
     left: 0;
-    width: 100%;
-    height: 33.34vh;
-    overflow: hidden;
+    inline-size: 100%;
+    block-size: 33.34vh;
+    block-size: 33.34dvh;
+    overflow: clip;
     background: var(--paper-top);
     backface-visibility: hidden;
     transform-style: preserve-3d;
@@ -1085,11 +1111,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .paper-strip.strip-mid {
     top: 33.33vh;
+    top: 33.33dvh;
     transform-origin: 50% 50%;
   }
 
   .paper-strip.strip-bot {
     top: 66.66vh;
+    top: 66.66dvh;
     transform-origin: 50% 0%;
     border-top: 1px solid rgba(25, 27, 30, 0.14);
   }
@@ -1097,14 +1125,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .strip-inner {
     position: absolute;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     pointer-events: none;
   }
 
   .strip-top .strip-inner { top: 0; }
-  .strip-mid .strip-inner { top: -33.33vh; }
-  .strip-bot .strip-inner { top: -66.66vh; }
+  .strip-mid .strip-inner { top: -33.33vh; top: -33.33dvh; }
+  .strip-bot .strip-inner { top: -66.66vh; top: -66.66dvh; }
 
   .crease-shade {
     position: absolute;
@@ -1164,7 +1193,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   @media (max-width: 860px) {
     nav { padding: 20px 24px; }
     .corner-left, .corner-right { display: none; }
-    .art-wrap { width: 150vw; }
     .compose-stage, .results-stage { padding: 12px 24px 32px; }
     .spatial-core { grid-template-columns: 1fr; gap: 28px; }
     .horizon-sculpture { border-left: none; padding-left: 0; border-top: 1px solid var(--hairline); padding-top: 20px; }
@@ -1183,6 +1211,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="art-wrap">
     <img
       class="art-img"
+      width="1376"
+      height="768"
       src="/ascend_alpha.png"
       onerror="this.onerror=null;this.src='https://zxdefgavgwfxastwmmjm.supabase.co/storage/v1/object/public/assets/ascend.png';"
       alt="Halftone illustration of two hands reaching toward center"
@@ -1258,20 +1288,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <main class="compose-stage" id="composeStage">
       <div class="compose-monolith" id="composeMonolith">
         <div class="compose-header compose-anim">
-          <div class="kicker" style="margin-bottom: 14px;">UTTERANCE &amp; DOCUMENT INGESTION</div>
-          <h2 id="compose-heading" tabindex="-1">Paste utterances, <span>or attach a file.</span></h2>
+          <div class="kicker" style="margin-bottom: 14px;">UTTERANCE &amp; PASSAGE INGESTION</div>
+          <h2 id="compose-heading" tabindex="-1">Write a message or passage, <span>or attach a file.</span></h2>
         </div>
 
         <div class="editorial-well compose-anim">
           <div class="well-topline">
-            <span id="sourceIndicator">DIRECT STREAM · MULTI-LINE ENABLED (ONE UTTERANCE PER LINE)</span>
-            <span id="lineCountIndicator">1 LINE QUEUED</span>
+            <span id="sourceIndicator">DIRECT INPUT · ALL SENTENCES PREDICTED TOGETHER</span>
+            <span id="lineCountIndicator">1 SENTENCE · 8 WORDS</span>
           </div>
 
           <textarea
             id="inputText"
             class="editorial-textarea"
-            placeholder="Paste one or multiple lines here (or upload a .CSV, .TXT, or .PDF file below)..."
+            placeholder="Write one or multiple sentences here — the entire passage will be evaluated together as one prediction..."
           >gg ez noob stop feeding mid you idiot</textarea>
 
           <div class="ingestion-bar">
@@ -1281,8 +1311,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <span class="drop-portal-text" id="fileLabelText">Drop or Attach File for Batch Analysis</span>
-              <span class="drop-portal-formats">.CSV · .TXT · .PDF</span>
+              <span class="drop-portal-text" id="fileLabelText">Drop or Attach Text Document</span>
+              <span class="drop-portal-formats">.TXT · .CSV · .PDF</span>
               <input type="file" id="fileInput" accept=".csv,.txt,.pdf" style="display: none;">
             </label>
 
@@ -1295,7 +1325,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <button class="stream-pill preset-anim" type="button" onclick="fillPreset('you are a complete idiot and nobody likes you')">Explicit Insult</button>
             <button class="stream-pill preset-anim" type="button" onclick="fillPreset('i respectfully disagree with your point today')">Polite Disagreement</button>
             <button class="stream-pill preset-anim" type="button" onclick="fillPreset('that new movie soundtrack was sick and insane')">Positive Slang</button>
-            <button class="stream-pill preset-anim" type="button" onclick="fillMultiLinePreset()">Multi-Line Match Log (4 lines)</button>
+            <button class="stream-pill preset-anim" type="button" onclick="fillMultiSentencePreset()">Multi-Sentence Passage</button>
           </div>
 
           <button class="primary-cta" type="button" id="launchAnalyzeBtn" onclick="triggerAnalyze()">
@@ -1333,16 +1363,16 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </nav>
 
     <main class="results-stage" id="resultsStage">
-      <!-- Top Multi-Line / Uploaded File Stream Ribbon -->
+      <!-- Top Unified Passage Summary Ribbon -->
       <div class="batch-ribbon">
         <div class="batch-meta">
           <span>SOURCE: <strong id="resSourceName">DIRECT INPUT</strong></span>
-          <span>LINES: <strong id="resTotalLines">1</strong></span>
-          <span>TOXIC: <strong id="resToxicCount" style="color: var(--toxic);">1</strong></span>
-          <span>NON-TOXIC: <strong id="resSafeCount" style="color: var(--safe);">0</strong></span>
+          <span>MODE: <strong id="resModeLabel">UNIFIED PASSAGE</strong></span>
+          <span>SENTENCES: <strong id="resSentenceCount">1</strong></span>
+          <span>WORDS: <strong id="resWordCount">8</strong></span>
         </div>
 
-        <div class="line-carousel" id="lineCarousel"></div>
+        <div class="line-carousel" id="lineCarousel" style="display: none;"></div>
       </div>
 
       <!-- Center 3D Spatial Architecture: Part 2 (Left) & Part 4 (Right) -->
@@ -1363,7 +1393,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="calibration-cantilever">
             <div class="cantilever-row">
               <div class="cantilever-meta">
-                <strong>Tuned Logistic Regression (C=5)</strong>
+                <strong>Tuned Logistic Regression (C=8.0)</strong>
                 <span id="resLrPct">0.0%</span>
               </div>
               <div class="cantilever-axis">
@@ -1373,7 +1403,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
             <div class="cantilever-row">
               <div class="cantilever-meta">
-                <strong>Calibrated Linear SVM (C=1)</strong>
+                <strong>Calibrated Linear SVM (C=1.5)</strong>
                 <span id="resSvmPct">0.0%</span>
               </div>
               <div class="cantilever-axis">
@@ -1430,9 +1460,40 @@ function getClientLexSets() {
 
 function normalizeChatJS(text) {
   let s = String(text || "").toLowerCase().replace(/\[sepa\]/g, " ");
-  s = s.replace(/https?:\/\/\S+|www\.\S+/g, " URL ");
+  s = s.replace(/\bwhat a slut\b/g, "was").replace(/\bca and t\b/g, "can not");
+  s = s.replace(/\batomic number(?: 2)?\b/g, "he").replace(/\bhelium\b/g, "he").replace(/\biodin\b/g, "i");
+  const cmap = [
+    [/\bwon'?t\b/g, "will not"], [/\bcan'?t\b/g, "can not"],
+    [/\bdon'?t\b/g, "do not"], [/\bdoesn'?t\b/g, "does not"],
+    [/\bdidn'?t\b/g, "did not"], [/\bisn'?t\b/g, "is not"],
+    [/\baren'?t\b/g, "are not"], [/\bwasn'?t\b/g, "was not"],
+    [/\bweren'?t\b/g, "were not"], [/\bhaven'?t\b/g, "have not"],
+    [/\bhasn'?t\b/g, "has not"], [/\bwouldn'?t\b/g, "would not"],
+    [/\bcouldn'?t\b/g, "could not"], [/\bshouldn'?t\b/g, "should not"],
+    [/\bi'?m\b/g, "i am"], [/\byou'?re\b/g, "you are"],
+    [/\bwe'?re\b/g, "we are"], [/\bthey'?re\b/g, "they are"],
+    [/\bit's\b/g, "it is"], [/\bthat'?s\b/g, "that is"]
+  ];
+  for (const [pat, rep] of cmap) s = s.replace(pat, rep);
+  s = s.replace(/'/g, "");
+  s = s.replace(/https?:\/\/\S+|www\.\S+/g, " ");
   s = s.replace(/\s+/g, " ").trim();
   return s;
+}
+
+function unifyPassage(raw) {
+  return String(raw || "").replace(/\s+/g, " ").trim();
+}
+
+function countPassageStats(raw) {
+  const unified = unifyPassage(raw);
+  if (!unified) return { sentences: 0, words: 0 };
+  const sentences = unified.split(/[.!?]+(?:\s+|$)/).map(s => s.trim()).filter(Boolean);
+  const words = unified.match(/\S+/g) || [];
+  return {
+    sentences: Math.max(sentences.length, 1),
+    words: words.length
+  };
 }
 
 function scoreSingleInBrowser(text) {
@@ -1462,8 +1523,8 @@ function scoreSingleInBrowser(text) {
     return { token: tok, tags };
   });
 
-  // Match scikit-learn TfidfVectorizer(token_pattern=r"(?u)\b\w\w+\b", ngram_range=(1,2), sublinear_tf=True)
-  const words = norm.match(/\b\w\w+\b/g) || [];
+  // Match scikit-learn TfidfVectorizer(token_pattern=r"(?u)\b[a-z]{2,}\b", ngram_range=(1,3), sublinear_tf=True)
+  const words = norm.match(/\b[a-z]{2,}\b/g) || [];
   const counts = new Map();
   for (let i = 0; i < words.length; i++) {
     const u = words[i];
@@ -1471,6 +1532,10 @@ function scoreSingleInBrowser(text) {
     if (i + 1 < words.length) {
       const b = u + " " + words[i + 1];
       if (M.vocab[b]) counts.set(b, (counts.get(b) || 0) + 1);
+    }
+    if (i + 2 < words.length) {
+      const t = u + " " + words[i + 1] + " " + words[i + 2];
+      if (M.vocab[t]) counts.set(t, (counts.get(t) || 0) + 1);
     }
   }
 
@@ -1521,23 +1586,23 @@ function scoreSingleInBrowser(text) {
   };
 }
 
-function scoreBatchInBrowser(lines, sourceName) {
-  let clean = (lines || []).map(s => s.trim()).filter(Boolean);
-  if (!clean.length) clean = ["gg ez noob stop feeding mid"];
-  const totalFound = clean.length;
-  clean = clean.slice(0, 200);
-  const items = clean.map(ln => PRECOMPUTED[ln] || scoreSingleInBrowser(ln));
-  const nToxic = items.filter(it => it.is_toxic).length;
-  const nSafe = items.length - nToxic;
-  const meanLr = items.reduce((acc, it) => acc + it.lr_toxic_prob, 0) / items.length;
+function scoreUnifiedInBrowser(rawText, sourceName) {
+  let unified = unifyPassage(rawText);
+  if (!unified) unified = "gg ez noob stop feeding mid";
+  const stats = countPassageStats(unified);
+  const item = window.SLANG_AI_MODEL
+    ? scoreSingleInBrowser(unified)
+    : (PRECOMPUTED[unified] || scoreSingleInBrowser(unified));
   return {
     source_name: sourceName || "Direct Input",
-    total_found: totalFound,
-    analyzed_count: items.length,
-    toxic_count: nToxic,
-    safe_count: nSafe,
-    mean_toxic_prob: Number(meanLr.toFixed(4)),
-    items: items
+    total_found: 1,
+    analyzed_count: 1,
+    sentence_count: stats.sentences,
+    word_count: stats.words,
+    toxic_count: item.is_toxic ? 1 : 0,
+    safe_count: item.is_toxic ? 0 : 1,
+    mean_toxic_prob: item.lr_toxic_prob,
+    items: [item]
   };
 }
 
@@ -1683,19 +1748,17 @@ function bindHorizon3DHover(el) {
   });
 }
 
-function splitLines(raw) {
-  return String(raw || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-}
-
 function updateLineCounter() {
-  const lines = splitLines(document.getElementById('inputText').value);
+  const stats = countPassageStats(document.getElementById('inputText').value);
+  const sLabel = stats.sentences === 1 ? 'SENTENCE' : 'SENTENCES';
+  const wLabel = stats.words === 1 ? 'WORD' : 'WORDS';
   document.getElementById('lineCountIndicator').textContent =
-    `${lines.length || 0} ${lines.length === 1 ? 'LINE' : 'LINES'} QUEUED`;
+    `${stats.sentences} ${sLabel} · ${stats.words} ${wLabel}`;
 }
 
 document.getElementById('inputText').addEventListener('input', () => {
   currentSourceName = "Direct Input";
-  document.getElementById('sourceIndicator').textContent = "DIRECT STREAM · MULTI-LINE ENABLED (ONE UTTERANCE PER LINE)";
+  document.getElementById('sourceIndicator').textContent = "DIRECT INPUT · ALL SENTENCES PREDICTED TOGETHER";
   updateLineCounter();
 });
 
@@ -1745,6 +1808,9 @@ function buildHeroPaperSlices() {
       const clone = orig.cloneNode(true);
       clone.removeAttribute('id');
       clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      if (!clone.classList.contains('view-page')) {
+        clone.style.position = 'absolute';
+      }
       clone.querySelectorAll('.rise, .art-img').forEach(n => {
         n.style.animation = 'none';
         n.style.opacity = '1';
@@ -1780,7 +1846,6 @@ function foldHeroToCompose() {
   buildHeroPaperSlices();
   stage.classList.add('active');
 
-  // Switch underlying view to compose right behind the paper stage
   applyViewSwitch('compose');
   const monolith = document.getElementById('composeMonolith');
   anime.set(monolith, { opacity: 0, scale: 0.9, rotateX: -28, translateY: 40 });
@@ -1794,7 +1859,6 @@ function foldHeroToCompose() {
     }
   });
 
-  // Step 1: Crease and fold the top and bottom thirds inward like a tri-fold paper letter
   tl.add({
     targets: '.paper-strip.strip-top',
     rotateX: [0, -82],
@@ -1822,7 +1886,6 @@ function foldHeroToCompose() {
     duration: 480,
     easing: 'linear'
   }, 0)
-  // Step 2: Folded paper packet tilts, lifts upward in 3D space, and flies away while Compose unfolds underneath
   .add({
     targets: '.paper-packet',
     rotateX: [0, 48],
@@ -1867,8 +1930,8 @@ function loadPresetAndCompose(text) {
 
 function fillPreset(text) {
   document.getElementById('inputText').value = text;
-  currentSourceName = "Preset Stream";
-  document.getElementById('sourceIndicator').textContent = "PRESET STREAM LOADED";
+  currentSourceName = "Preset Passage";
+  document.getElementById('sourceIndicator').textContent = "PRESET LOADED · ALL SENTENCES PREDICTED TOGETHER";
   updateLineCounter();
   if (typeof anime !== 'undefined') {
     anime({
@@ -1879,12 +1942,11 @@ function fillPreset(text) {
   }
 }
 
-function fillMultiLinePreset() {
+function fillMultiSentencePreset() {
   const multi = [
-    "gg ez noob stop feeding mid",
-    "afk push mid fast team wp",
-    "you are a complete idiot and nobody likes you",
-    "thank you so much for helping me solve this issue"
+    "I didn't think the new update would work at first.",
+    "Honestly though, that soundtrack was sick and wasn't bad at all.",
+    "Thank you so much for helping me today, my friend!"
   ].join("\n");
   fillPreset(multi);
 }
@@ -1892,7 +1954,8 @@ function fillMultiLinePreset() {
 function clearComposer() {
   document.getElementById('inputText').value = '';
   currentSourceName = "Direct Input";
-  document.getElementById('fileLabelText').textContent = "Drop or Attach File for Batch Analysis";
+  document.getElementById('sourceIndicator').textContent = "DIRECT INPUT · ALL SENTENCES PREDICTED TOGETHER";
+  document.getElementById('fileLabelText').textContent = "Drop or Attach Text Document";
   updateLineCounter();
 }
 
@@ -1941,12 +2004,11 @@ async function handleUploadedFile(file) {
     if (!resp.ok) throw new Error('Static mode fallback');
     const data = await resp.json();
     currentSourceName = file.name;
-    document.getElementById('fileLabelText').textContent = `${file.name} (${data.lines.length} lines)`;
-    document.getElementById('sourceIndicator').textContent = `FILE INGESTED · ${file.name.toUpperCase()}`;
+    document.getElementById('fileLabelText').textContent = `${file.name} loaded`;
+    document.getElementById('sourceIndicator').textContent = `FILE INGESTED (${file.name.toUpperCase()}) · PREDICTED TOGETHER`;
     document.getElementById('inputText').value = data.lines.join("\n");
     updateLineCounter();
   } catch (err) {
-    // Client-side static hosting fallback for .TXT, .CSV, and .PDF
     const textContent = await file.text();
     let extracted = [];
     if (file.name.toLowerCase().endsWith('.csv')) {
@@ -1963,17 +2025,18 @@ async function handleUploadedFile(file) {
     }
     extracted = extracted.slice(0, 200);
     currentSourceName = file.name;
-    document.getElementById('fileLabelText').textContent = `${file.name} (${extracted.length} lines)`;
-    document.getElementById('sourceIndicator').textContent = `FILE INGESTED · ${file.name.toUpperCase()}`;
+    document.getElementById('fileLabelText').textContent = `${file.name} loaded`;
+    document.getElementById('sourceIndicator').textContent = `FILE INGESTED (${file.name.toUpperCase()}) · PREDICTED TOGETHER`;
     document.getElementById('inputText').value = extracted.join("\n");
     updateLineCounter();
   }
 }
 
 async function triggerAnalyze() {
-  const lines = splitLines(document.getElementById('inputText').value);
+  const rawValue = document.getElementById('inputText').value;
+  const unified = unifyPassage(rawValue);
   if (window.SLANG_AI_MODEL) {
-    currentBatch = scoreBatchInBrowser(lines, currentSourceName);
+    currentBatch = scoreUnifiedInBrowser(unified, currentSourceName);
     activeItemIndex = 0;
     renderBatchResults();
     goToView('results');
@@ -1989,7 +2052,7 @@ async function triggerAnalyze() {
     const resp = await fetch('/api/analyze_batch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lines, source_name: currentSourceName })
+      body: JSON.stringify({ lines: [unified], source_name: currentSourceName })
     });
     currentBatch = await resp.json();
     activeItemIndex = 0;
@@ -2000,34 +2063,20 @@ async function triggerAnalyze() {
   }
 }
 
-function selectBatchItem(idx) {
-  activeItemIndex = idx;
-  renderSingleItem(currentBatch.items[idx], idx);
-  animateResultsEntrance();
-}
-
 function renderBatchResults() {
   if (!currentBatch || !currentBatch.items || !currentBatch.items.length) return;
+  const item = currentBatch.items[0];
+  const stats = countPassageStats(item.text);
   document.getElementById('resSourceName').textContent = currentBatch.source_name;
-  document.getElementById('resTotalLines').textContent = currentBatch.analyzed_count;
-  document.getElementById('resToxicCount').textContent = currentBatch.toxic_count;
-  document.getElementById('resSafeCount').textContent = currentBatch.safe_count;
-
-  renderSingleItem(currentBatch.items[activeItemIndex], activeItemIndex);
+  document.getElementById('resSentenceCount').textContent = currentBatch.sentence_count || stats.sentences;
+  document.getElementById('resWordCount').textContent = currentBatch.word_count || stats.words;
+  renderSingleItem(item);
 }
 
-function renderSingleItem(item, idx) {
+function renderSingleItem(item) {
   const carousel = document.getElementById('lineCarousel');
   carousel.innerHTML = '';
-  currentBatch.items.forEach((it, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'line-node' + (i === idx ? ' active' : '');
-    const snippet = it.text.length > 26 ? it.text.slice(0, 26) + '…' : it.text;
-    btn.innerHTML = `<span class="dot-indicator ${it.is_toxic ? 'dot-toxic' : 'dot-safe'}"></span><span>#${i + 1} ${snippet}</span>`;
-    btn.onclick = () => selectBatchItem(i);
-    carousel.appendChild(btn);
-  });
+  carousel.style.display = 'none';
 
   const lrTarget = item.lr_toxic_prob * 100;
   const svmTarget = item.svm_toxic_prob * 100;
@@ -2085,7 +2134,7 @@ function renderSingleItem(item, idx) {
     horizonContainer.innerHTML = '<div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--dim);padding:12px 0;">No active n-gram weights triggered in vocabulary.</div>';
   } else {
     const maxImpact = Math.max(...contribs.map(c => Math.abs(c.impact)), 0.5);
-    contribs.forEach((c, cIdx) => {
+    contribs.forEach((c) => {
       const row = document.createElement('div');
       row.className = 'horizon-row';
       const isPos = c.impact >= 0;
@@ -2139,6 +2188,8 @@ function renderSingleItem(item, idx) {
     });
   }
 }
+
+updateLineCounter();
 </script>
 </body>
 </html>

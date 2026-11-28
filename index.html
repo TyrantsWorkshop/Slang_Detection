@@ -30,8 +30,9 @@
   }
 
   html, body {
-    width: 100%;
-    height: 100%;
+    inline-size: 100%;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
     background: var(--paper-top);
     color: var(--ink);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -39,40 +40,45 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Z-INDEX 0: Soft Layered Off-White Paper Backdrop */
+  /* Z-INDEX 0: Full-Viewport Off-White Paper Backdrop */
   .backdrop {
     position: fixed;
     inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(120% 90% at 50% 40%, rgba(92, 107, 120, 0.09), transparent 52%),
+      radial-gradient(125% 95% at 50% 42%, rgba(92, 107, 120, 0.09), transparent 64%),
       linear-gradient(180deg, transparent 78%, rgba(25, 27, 30, 0.045) 100%),
       linear-gradient(180deg, var(--paper-top) 0%, var(--paper-bot) 100%);
   }
 
-  /* Z-INDEX 1: Faint Paper Texture Grain */
+  /* Z-INDEX 1: Full-Viewport Paper Texture Grain */
   .grain {
     position: fixed;
     inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 1;
     opacity: 0.35;
     pointer-events: none;
     background-image: radial-gradient(rgba(25, 27, 30, 0.05) 1px, transparent 1px);
     background-size: 4px 4px;
-    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 35%, transparent 90%);
-    mask-image: radial-gradient(ellipse 85% 75% at 50% 50%, #000 35%, transparent 90%);
   }
 
-  /* Z-INDEX 2: GPU-Composited Alpha Halftone Hands Centerpiece (Hero Only) */
+  /* Z-INDEX 2: Edge-to-Edge Full-Viewport Alpha Halftone Hands (Hero Only) */
   .art-wrap {
     position: fixed;
-    left: 50%;
-    top: 48%;
-    transform: translate3d(-50%, -50%, 0);
-    width: min(1180px, 96vw);
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 2;
     pointer-events: none;
+    overflow: clip;
     backface-visibility: hidden;
     transition: opacity 0.45s ease;
   }
@@ -85,8 +91,11 @@
 
   .art-img {
     display: block;
-    width: 100%;
-    height: auto;
+    inline-size: 100%;
+    block-size: 100%;
+    aspect-ratio: 1376 / 768;
+    object-fit: cover;
+    object-position: center 48%;
     opacity: 0;
     transform-origin: 50% 48%;
     will-change: transform, opacity;
@@ -96,25 +105,31 @@
       kenburns 22s ease-in-out infinite alternate;
   }
 
+  @media (max-aspect-ratio: 4/5) {
+    .art-img {
+      object-fit: contain;
+      object-position: center 44%;
+    }
+  }
+
   body.on-subpage .art-img {
     animation-play-state: paused;
   }
 
-  /* Z-INDEX 3: Center Legibility Bloom */
+  /* Z-INDEX 3: Viewport-Proportional Center Legibility Bloom */
   .art-glow {
     position: fixed;
-    left: 50%;
-    top: 47%;
-    transform: translate3d(-50%, -50%, 0);
-    width: min(760px, 80vw);
-    aspect-ratio: 1.5;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     z-index: 3;
     pointer-events: none;
     background: radial-gradient(
-      ellipse at center,
+      ellipse 46% 42% at 50% 47%,
       rgba(244, 243, 239, 0.94) 0%,
-      rgba(244, 243, 239, 0.66) 36%,
-      transparent 68%
+      rgba(244, 243, 239, 0.66) 40%,
+      transparent 74%
     );
     transition: opacity 0.45s ease;
   }
@@ -123,15 +138,17 @@
   .view-page {
     position: relative;
     z-index: 10;
-    width: 100%;
-    min-height: 100vh;
+    inline-size: 100%;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
     display: none;
     flex-direction: column;
   }
 
   #view-hero.view-page {
-    height: 100vh;
-    overflow: hidden;
+    block-size: 100vh;
+    block-size: 100dvh;
+    overflow: clip;
   }
 
   .view-page.active {
@@ -460,6 +477,7 @@
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    flex-wrap: balance;
   }
 
   .stream-pill {
@@ -706,13 +724,16 @@
 
   .utterance-specimen {
     font-family: 'Manrope', sans-serif;
-    font-size: clamp(17px, 1.9vw, 23px);
+    font-size: clamp(1.05rem, 0.9rem + 0.8vw, 1.4rem);
     font-weight: 600;
-    line-height: 1.35;
+    line-height: 1.42;
     letter-spacing: -0.02em;
     color: var(--ink);
     margin-bottom: 18px;
     word-break: break-word;
+    max-block-size: 148px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .horizon-header {
@@ -810,6 +831,10 @@
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
+    flex-wrap: balance;
+    max-block-size: 136px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     perspective: 900px;
   }
 
@@ -875,9 +900,10 @@
   .paper-strip {
     position: absolute;
     left: 0;
-    width: 100%;
-    height: 33.34vh;
-    overflow: hidden;
+    inline-size: 100%;
+    block-size: 33.34vh;
+    block-size: 33.34dvh;
+    overflow: clip;
     background: var(--paper-top);
     backface-visibility: hidden;
     transform-style: preserve-3d;
@@ -892,11 +918,13 @@
 
   .paper-strip.strip-mid {
     top: 33.33vh;
+    top: 33.33dvh;
     transform-origin: 50% 50%;
   }
 
   .paper-strip.strip-bot {
     top: 66.66vh;
+    top: 66.66dvh;
     transform-origin: 50% 0%;
     border-top: 1px solid rgba(25, 27, 30, 0.14);
   }
@@ -904,14 +932,15 @@
   .strip-inner {
     position: absolute;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    inline-size: 100%;
+    block-size: 100vh;
+    block-size: 100dvh;
     pointer-events: none;
   }
 
   .strip-top .strip-inner { top: 0; }
-  .strip-mid .strip-inner { top: -33.33vh; }
-  .strip-bot .strip-inner { top: -66.66vh; }
+  .strip-mid .strip-inner { top: -33.33vh; top: -33.33dvh; }
+  .strip-bot .strip-inner { top: -66.66vh; top: -66.66dvh; }
 
   .crease-shade {
     position: absolute;
@@ -971,7 +1000,6 @@
   @media (max-width: 860px) {
     nav { padding: 20px 24px; }
     .corner-left, .corner-right { display: none; }
-    .art-wrap { width: 150vw; }
     .compose-stage, .results-stage { padding: 12px 24px 32px; }
     .spatial-core { grid-template-columns: 1fr; gap: 28px; }
     .horizon-sculpture { border-left: none; padding-left: 0; border-top: 1px solid var(--hairline); padding-top: 20px; }
@@ -990,6 +1018,8 @@
   <div class="art-wrap">
     <img
       class="art-img"
+      width="1376"
+      height="768"
       src="ascend_alpha.png"
       onerror="this.onerror=null;this.src='https://zxdefgavgwfxastwmmjm.supabase.co/storage/v1/object/public/assets/ascend.png';"
       alt="Halftone illustration of two hands reaching toward center"
@@ -1065,20 +1095,20 @@
     <main class="compose-stage" id="composeStage">
       <div class="compose-monolith" id="composeMonolith">
         <div class="compose-header compose-anim">
-          <div class="kicker" style="margin-bottom: 14px;">UTTERANCE &amp; DOCUMENT INGESTION</div>
-          <h2 id="compose-heading" tabindex="-1">Paste utterances, <span>or attach a file.</span></h2>
+          <div class="kicker" style="margin-bottom: 14px;">UTTERANCE &amp; PASSAGE INGESTION</div>
+          <h2 id="compose-heading" tabindex="-1">Write a message or passage, <span>or attach a file.</span></h2>
         </div>
 
         <div class="editorial-well compose-anim">
           <div class="well-topline">
-            <span id="sourceIndicator">DIRECT STREAM · MULTI-LINE ENABLED (ONE UTTERANCE PER LINE)</span>
-            <span id="lineCountIndicator">1 LINE QUEUED</span>
+            <span id="sourceIndicator">DIRECT INPUT · ALL SENTENCES PREDICTED TOGETHER</span>
+            <span id="lineCountIndicator">1 SENTENCE · 8 WORDS</span>
           </div>
 
           <textarea
             id="inputText"
             class="editorial-textarea"
-            placeholder="Paste one or multiple lines here (or upload a .CSV, .TXT, or .PDF file below)..."
+            placeholder="Write one or multiple sentences here — the entire passage will be evaluated together as one prediction..."
           >gg ez noob stop feeding mid you idiot</textarea>
 
           <div class="ingestion-bar">
@@ -1088,8 +1118,8 @@
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
               </svg>
-              <span class="drop-portal-text" id="fileLabelText">Drop or Attach File for Batch Analysis</span>
-              <span class="drop-portal-formats">.CSV · .TXT · .PDF</span>
+              <span class="drop-portal-text" id="fileLabelText">Drop or Attach Text Document</span>
+              <span class="drop-portal-formats">.TXT · .CSV · .PDF</span>
               <input type="file" id="fileInput" accept=".csv,.txt,.pdf" style="display: none;">
             </label>
 
@@ -1102,7 +1132,7 @@
             <button class="stream-pill preset-anim" type="button" onclick="fillPreset('you are a complete idiot and nobody likes you')">Explicit Insult</button>
             <button class="stream-pill preset-anim" type="button" onclick="fillPreset('i respectfully disagree with your point today')">Polite Disagreement</button>
             <button class="stream-pill preset-anim" type="button" onclick="fillPreset('that new movie soundtrack was sick and insane')">Positive Slang</button>
-            <button class="stream-pill preset-anim" type="button" onclick="fillMultiLinePreset()">Multi-Line Match Log (4 lines)</button>
+            <button class="stream-pill preset-anim" type="button" onclick="fillMultiSentencePreset()">Multi-Sentence Passage</button>
           </div>
 
           <button class="primary-cta" type="button" id="launchAnalyzeBtn" onclick="triggerAnalyze()">
@@ -1140,16 +1170,16 @@
     </nav>
 
     <main class="results-stage" id="resultsStage">
-      <!-- Top Multi-Line / Uploaded File Stream Ribbon -->
+      <!-- Top Unified Passage Summary Ribbon -->
       <div class="batch-ribbon">
         <div class="batch-meta">
           <span>SOURCE: <strong id="resSourceName">DIRECT INPUT</strong></span>
-          <span>LINES: <strong id="resTotalLines">1</strong></span>
-          <span>TOXIC: <strong id="resToxicCount" style="color: var(--toxic);">1</strong></span>
-          <span>NON-TOXIC: <strong id="resSafeCount" style="color: var(--safe);">0</strong></span>
+          <span>MODE: <strong id="resModeLabel">UNIFIED PASSAGE</strong></span>
+          <span>SENTENCES: <strong id="resSentenceCount">1</strong></span>
+          <span>WORDS: <strong id="resWordCount">8</strong></span>
         </div>
 
-        <div class="line-carousel" id="lineCarousel"></div>
+        <div class="line-carousel" id="lineCarousel" style="display: none;"></div>
       </div>
 
       <!-- Center 3D Spatial Architecture: Part 2 (Left) & Part 4 (Right) -->
@@ -1170,7 +1200,7 @@
           <div class="calibration-cantilever">
             <div class="cantilever-row">
               <div class="cantilever-meta">
-                <strong>Tuned Logistic Regression (C=5)</strong>
+                <strong>Tuned Logistic Regression (C=8.0)</strong>
                 <span id="resLrPct">0.0%</span>
               </div>
               <div class="cantilever-axis">
@@ -1180,7 +1210,7 @@
 
             <div class="cantilever-row">
               <div class="cantilever-meta">
-                <strong>Calibrated Linear SVM (C=1)</strong>
+                <strong>Calibrated Linear SVM (C=1.5)</strong>
                 <span id="resSvmPct">0.0%</span>
               </div>
               <div class="cantilever-axis">
@@ -1216,7 +1246,7 @@
   </section>
 
 <script>
-const PRECOMPUTED = {"gg ez noob stop feeding mid you idiot": {"text": "gg ez noob stop feeding mid you idiot", "normalized": "gg ez noob stop feeding mid you idiot", "lr_toxic_prob": 0.9974, "lr_non_toxic_prob": 0.0026, "svm_toxic_prob": 0.9923, "prediction": "Toxic / Hate Speech", "is_toxic": true, "tokens": [{"token": "gg", "tags": ["Slang \u00b7 S"]}, {"token": "ez", "tags": ["Slang \u00b7 S"]}, {"token": "noob", "tags": ["Toxic Lexicon \u00b7 T"]}, {"token": "stop", "tags": []}, {"token": "feeding", "tags": ["Slang \u00b7 S"]}, {"token": "mid", "tags": ["Slang \u00b7 S"]}, {"token": "you", "tags": []}, {"token": "idiot", "tags": ["Toxic Lexicon \u00b7 T"]}], "feature_contributions": [{"ngram": "idiot", "tfidf": 0.263, "weight": 10.871, "impact": 3.0122}, {"ngram": "gg", "tfidf": 0.467, "weight": 2.724, "impact": 1.6516}, {"ngram": "noob", "tfidf": 0.458, "weight": 1.341, "impact": 0.9847}, {"ngram": "mid", "tfidf": 0.363, "weight": -2.172, "impact": -0.5234}, {"ngram": "stop", "tfidf": 0.209, "weight": 1.86, "impact": 0.4832}, {"ngram": "you idiot", "tfidf": 0.381, "weight": 0.224, "impact": 0.3704}, {"ngram": "feeding", "tfidf": 0.418, "weight": -1.267, "impact": -0.2034}, {"ngram": "you", "tfidf": 0.091, "weight": 2.355, "impact": 0.1753}]}, "you are a complete idiot and nobody likes you": {"text": "you are a complete idiot and nobody likes you", "normalized": "you are a complete idiot and nobody likes you", "lr_toxic_prob": 0.9409, "lr_non_toxic_prob": 0.0591, "svm_toxic_prob": 0.8823, "prediction": "Toxic / Hate Speech", "is_toxic": true, "tokens": [{"token": "you", "tags": []}, {"token": "are", "tags": []}, {"token": "a", "tags": []}, {"token": "complete", "tags": []}, {"token": "idiot", "tags": ["Toxic Lexicon \u00b7 T"]}, {"token": "and", "tags": []}, {"token": "nobody", "tags": []}, {"token": "likes", "tags": []}, {"token": "you", "tags": []}], "feature_contributions": [{"ngram": "idiot", "tfidf": 0.229, "weight": 10.871, "impact": 2.6567}, {"ngram": "nobody likes", "tfidf": 0.405, "weight": -4.592, "impact": -1.4943}, {"ngram": "complete", "tfidf": 0.257, "weight": 1.554, "impact": 0.6007}, {"ngram": "you", "tfidf": 0.134, "weight": 2.355, "impact": 0.3776}, {"ngram": "you are", "tfidf": 0.142, "weight": -3.078, "impact": -0.3653}, {"ngram": "nobody", "tfidf": 0.259, "weight": 0.525, "impact": 0.3383}, {"ngram": "likes", "tfidf": 0.274, "weight": 0.386, "impact": 0.3248}, {"ngram": "are", "tfidf": 0.095, "weight": 2.92, "impact": 0.2986}]}, "i respectfully disagree with your point today": {"text": "i respectfully disagree with your point today", "normalized": "i respectfully disagree with your point today", "lr_toxic_prob": 0.0786, "lr_non_toxic_prob": 0.9214, "svm_toxic_prob": 0.0835, "prediction": "Non-Toxic", "is_toxic": false, "tokens": [{"token": "i", "tags": []}, {"token": "respectfully", "tags": []}, {"token": "disagree", "tags": []}, {"token": "with", "tags": []}, {"token": "your", "tags": []}, {"token": "point", "tags": []}, {"token": "today", "tags": []}], "feature_contributions": [{"ngram": "your point", "tfidf": 0.421, "weight": -3.046, "impact": -0.9383}, {"ngram": "respectfully", "tfidf": 0.503, "weight": -2.649, "impact": -0.8956}, {"ngram": "disagree", "tfidf": 0.342, "weight": -2.646, "impact": -0.6477}, {"ngram": "your", "tfidf": 0.159, "weight": 2.99, "impact": 0.5294}, {"ngram": "point", "tfidf": 0.261, "weight": -1.827, "impact": -0.3099}, {"ngram": "today", "tfidf": 0.294, "weight": -1.457, "impact": -0.2248}, {"ngram": "disagree with", "tfidf": 0.374, "weight": -1.328, "impact": -0.2041}, {"ngram": "with", "tfidf": 0.154, "weight": 0.862, "impact": 0.1814}]}, "that new movie soundtrack was sick and insane": {"text": "that new movie soundtrack was sick and insane", "normalized": "that new movie soundtrack was sick and insane", "lr_toxic_prob": 0.656, "lr_non_toxic_prob": 0.344, "svm_toxic_prob": 0.5433, "prediction": "Toxic / Hate Speech", "is_toxic": true, "tokens": [{"token": "that", "tags": []}, {"token": "new", "tags": []}, {"token": "movie", "tags": []}, {"token": "soundtrack", "tags": []}, {"token": "was", "tags": []}, {"token": "sick", "tags": []}, {"token": "and", "tags": []}, {"token": "insane", "tags": []}], "feature_contributions": [{"ngram": "was", "tfidf": 0.237, "weight": 7.308, "impact": 1.8851}, {"ngram": "soundtrack", "tfidf": 0.455, "weight": -4.853, "impact": -1.8123}, {"ngram": "sick", "tfidf": 0.294, "weight": 1.744, "impact": 0.7298}, {"ngram": "movie", "tfidf": 0.313, "weight": -2.523, "impact": -0.5532}, {"ngram": "insane", "tfidf": 0.361, "weight": 0.683, "impact": 0.5381}, {"ngram": "sick and", "tfidf": 0.41, "weight": -1.707, "impact": -0.355}, {"ngram": "that new", "tfidf": 0.432, "weight": -0.251, "impact": 0.2613}, {"ngram": "new", "tfidf": 0.214, "weight": -1.333, "impact": -0.1585}]}, "gg ez noob stop feeding mid": {"text": "gg ez noob stop feeding mid", "normalized": "gg ez noob stop feeding mid", "lr_toxic_prob": 0.916, "lr_non_toxic_prob": 0.084, "svm_toxic_prob": 0.8882, "prediction": "Toxic / Hate Speech", "is_toxic": true, "tokens": [{"token": "gg", "tags": ["Slang \u00b7 S"]}, {"token": "ez", "tags": ["Slang \u00b7 S"]}, {"token": "noob", "tags": ["Toxic Lexicon \u00b7 T"]}, {"token": "stop", "tags": []}, {"token": "feeding", "tags": ["Slang \u00b7 S"]}, {"token": "mid", "tags": ["Slang \u00b7 S"]}], "feature_contributions": [{"ngram": "gg", "tfidf": 0.529, "weight": 2.724, "impact": 1.8084}, {"ngram": "noob", "tfidf": 0.519, "weight": 1.341, "impact": 1.052}, {"ngram": "mid", "tfidf": 0.412, "weight": -2.172, "impact": -0.6585}, {"ngram": "stop", "tfidf": 0.237, "weight": 1.86, "impact": 0.4832}, {"ngram": "feeding", "tfidf": 0.474, "weight": -1.267, "impact": -0.2955}]}, "thank you so much for helping me solve this issue": {"text": "thank you so much for helping me solve this issue", "normalized": "thank you so much for helping me solve this issue", "lr_toxic_prob": 0.0325, "lr_non_toxic_prob": 0.9675, "svm_toxic_prob": 0.0381, "prediction": "Non-Toxic", "is_toxic": false, "tokens": [{"token": "thank", "tags": []}, {"token": "you", "tags": []}, {"token": "so", "tags": []}, {"token": "much", "tags": []}, {"token": "for", "tags": []}, {"token": "helping", "tags": []}, {"token": "me", "tags": []}, {"token": "solve", "tags": []}, {"token": "this", "tags": []}, {"token": "issue", "tags": []}], "feature_contributions": [{"ngram": "thank you", "tfidf": 0.178, "weight": -10.008, "impact": -1.6443}, {"ngram": "so much", "tfidf": 0.231, "weight": -6.007, "impact": -1.194}, {"ngram": "this issue", "tfidf": 0.288, "weight": -3.486, "impact": -0.7443}, {"ngram": "solve this", "tfidf": 0.369, "weight": -2.423, "impact": -0.5451}, {"ngram": "thank", "tfidf": 0.175, "weight": 1.753, "impact": 0.4406}, {"ngram": "for helping", "tfidf": 0.316, "weight": -2.249, "impact": -0.4202}, {"ngram": "much for", "tfidf": 0.287, "weight": -2.167, "impact": -0.364}, {"ngram": "so", "tfidf": 0.115, "weight": 1.955, "impact": 0.2925}]}, "afk push mid fast team wp": {"text": "afk push mid fast team wp", "normalized": "afk push mid fast team wp", "lr_toxic_prob": 0.2456, "lr_non_toxic_prob": 0.7544, "svm_toxic_prob": 0.2957, "prediction": "Non-Toxic", "is_toxic": false, "tokens": [{"token": "afk", "tags": ["Slang \u00b7 S"]}, {"token": "push", "tags": ["Slang \u00b7 S"]}, {"token": "mid", "tags": ["Slang \u00b7 S"]}, {"token": "fast", "tags": []}, {"token": "team", "tags": []}, {"token": "wp", "tags": ["Slang \u00b7 S"]}], "feature_contributions": [{"ngram": "mid", "tfidf": 0.478, "weight": -2.172, "impact": -0.7287}, {"ngram": "fast", "tfidf": 0.445, "weight": -1.456, "impact": -0.3751}, {"ngram": "team", "tfidf": 0.368, "weight": -1.26, "impact": -0.2766}, {"ngram": "push", "tfidf": 0.448, "weight": -0.012, "impact": 0.2703}, {"ngram": "wp", "tfidf": 0.488, "weight": -0.681, "impact": -0.0119}]}};
+const PRECOMPUTED = {"gg ez noob stop feeding mid you idiot": {"text": "gg ez noob stop feeding mid you idiot", "normalized": "gg ez noob stop feeding mid you idiot", "lr_toxic_prob": 0.9992, "lr_non_toxic_prob": 0.0008, "svm_toxic_prob": 0.9926, "prediction": "Toxic / Hate Speech", "is_toxic": true, "tokens": [{"token": "gg", "tags": ["Slang \u00b7 S"]}, {"token": "ez", "tags": ["Slang \u00b7 S"]}, {"token": "noob", "tags": ["Toxic Lexicon \u00b7 T"]}, {"token": "stop", "tags": []}, {"token": "feeding", "tags": ["Slang \u00b7 S"]}, {"token": "mid", "tags": ["Slang \u00b7 S"]}, {"token": "you", "tags": []}, {"token": "idiot", "tags": ["Toxic Lexicon \u00b7 T"]}], "feature_contributions": [{"ngram": "idiot", "tfidf": 0.263, "weight": 11.516, "impact": 3.2031}, {"ngram": "gg", "tfidf": 0.464, "weight": 3.396, "impact": 2.0086}, {"ngram": "noob", "tfidf": 0.461, "weight": 0.976, "impact": 0.8784}, {"ngram": "you idiot", "tfidf": 0.382, "weight": 0.934, "impact": 0.684}, {"ngram": "stop", "tfidf": 0.21, "weight": 2.569, "impact": 0.6492}, {"ngram": "mid", "tfidf": 0.363, "weight": -1.872, "impact": -0.3753}, {"ngram": "you", "tfidf": 0.091, "weight": 3.492, "impact": 0.2745}, {"ngram": "feeding", "tfidf": 0.417, "weight": -1.423, "impact": -0.2206}]}, "you are a complete idiot and nobody likes you": {"text": "you are a complete idiot and nobody likes you", "normalized": "you are a complete idiot and nobody likes you", "lr_toxic_prob": 0.8079, "lr_non_toxic_prob": 0.1921, "svm_toxic_prob": 0.6151, "prediction": "Toxic / Hate Speech", "is_toxic": true, "tokens": [{"token": "you", "tags": []}, {"token": "are", "tags": []}, {"token": "a", "tags": []}, {"token": "complete", "tags": []}, {"token": "idiot", "tags": ["Toxic Lexicon \u00b7 T"]}, {"token": "and", "tags": []}, {"token": "nobody", "tags": []}, {"token": "likes", "tags": []}, {"token": "you", "tags": []}], "feature_contributions": [{"ngram": "idiot", "tfidf": 0.186, "weight": 11.516, "impact": 2.2993}, {"ngram": "nobody likes", "tfidf": 0.33, "weight": -5.131, "impact": -1.3528}, {"ngram": "complete", "tfidf": 0.21, "weight": 1.311, "impact": 0.4632}, {"ngram": "you", "tfidf": 0.109, "weight": 3.492, "impact": 0.4402}, {"ngram": "you are", "tfidf": 0.116, "weight": -4.269, "impact": -0.4255}, {"ngram": "and nobody", "tfidf": 0.289, "weight": -2.401, "impact": -0.405}, {"ngram": "nobody likes you", "tfidf": 0.358, "weight": -2.143, "impact": -0.3898}, {"ngram": "nobody", "tfidf": 0.21, "weight": 0.836, "impact": 0.3638}]}, "i respectfully disagree with your point today": {"text": "i respectfully disagree with your point today", "normalized": "i respectfully disagree with your point today", "lr_toxic_prob": 0.0224, "lr_non_toxic_prob": 0.9776, "svm_toxic_prob": 0.0403, "prediction": "Non-Toxic", "is_toxic": false, "tokens": [{"token": "i", "tags": []}, {"token": "respectfully", "tags": []}, {"token": "disagree", "tags": []}, {"token": "with", "tags": []}, {"token": "your", "tags": []}, {"token": "point", "tags": []}, {"token": "today", "tags": []}], "feature_contributions": [{"ngram": "disagree with your", "tfidf": 0.406, "weight": -3.284, "impact": -0.9311}, {"ngram": "respectfully", "tfidf": 0.393, "weight": -2.99, "impact": -0.7896}, {"ngram": "your point", "tfidf": 0.328, "weight": -3.305, "impact": -0.7817}, {"ngram": "disagree", "tfidf": 0.267, "weight": -3.055, "impact": -0.5904}, {"ngram": "your", "tfidf": 0.125, "weight": 3.997, "impact": 0.5416}, {"ngram": "point", "tfidf": 0.204, "weight": -2.755, "impact": -0.4177}, {"ngram": "disagree with", "tfidf": 0.292, "weight": -2.097, "impact": -0.3555}, {"ngram": "today", "tfidf": 0.229, "weight": -2.17, "impact": -0.3208}]}, "that new movie soundtrack was sick and insane": {"text": "that new movie soundtrack was sick and insane", "normalized": "that new movie soundtrack was sick and insane", "lr_toxic_prob": 0.1394, "lr_non_toxic_prob": 0.8606, "svm_toxic_prob": 0.156, "prediction": "Non-Toxic", "is_toxic": false, "tokens": [{"token": "that", "tags": []}, {"token": "new", "tags": []}, {"token": "movie", "tags": []}, {"token": "soundtrack", "tags": []}, {"token": "was", "tags": []}, {"token": "sick", "tags": []}, {"token": "and", "tags": []}, {"token": "insane", "tags": []}], "feature_contributions": [{"ngram": "soundtrack", "tfidf": 0.347, "weight": -5.769, "impact": -1.6588}, {"ngram": "insane", "tfidf": 0.268, "weight": 0.961, "impact": 0.5018}, {"ngram": "sick", "tfidf": 0.219, "weight": 1.217, "impact": 0.448}, {"ngram": "movie", "tfidf": 0.234, "weight": -2.667, "impact": -0.4237}, {"ngram": "was", "tfidf": 0.115, "weight": -3.793, "impact": -0.3883}, {"ngram": "new movie", "tfidf": 0.391, "weight": -1.862, "impact": -0.3272}, {"ngram": "that new", "tfidf": 0.321, "weight": -0.321, "impact": 0.2088}, {"ngram": "was sick", "tfidf": 0.382, "weight": -1.535, "impact": -0.1969}]}, "gg ez noob stop feeding mid": {"text": "gg ez noob stop feeding mid", "normalized": "gg ez noob stop feeding mid", "lr_toxic_prob": 0.9509, "lr_non_toxic_prob": 0.0491, "svm_toxic_prob": 0.9077, "prediction": "Toxic / Hate Speech", "is_toxic": true, "tokens": [{"token": "gg", "tags": ["Slang \u00b7 S"]}, {"token": "ez", "tags": ["Slang \u00b7 S"]}, {"token": "noob", "tags": ["Toxic Lexicon \u00b7 T"]}, {"token": "stop", "tags": []}, {"token": "feeding", "tags": ["Slang \u00b7 S"]}, {"token": "mid", "tags": ["Slang \u00b7 S"]}], "feature_contributions": [{"ngram": "gg", "tfidf": 0.526, "weight": 3.396, "impact": 2.2044}, {"ngram": "noob", "tfidf": 0.523, "weight": 0.976, "impact": 0.9222}, {"ngram": "stop", "tfidf": 0.239, "weight": 2.569, "impact": 0.6622}, {"ngram": "mid", "tfidf": 0.411, "weight": -1.872, "impact": -0.5}, {"ngram": "feeding", "tfidf": 0.473, "weight": -1.423, "impact": -0.3245}]}, "thank you so much for helping me solve this issue": {"text": "thank you so much for helping me solve this issue", "normalized": "thank you so much for helping me solve this issue", "lr_toxic_prob": 0.0117, "lr_non_toxic_prob": 0.9883, "svm_toxic_prob": 0.029, "prediction": "Non-Toxic", "is_toxic": false, "tokens": [{"token": "thank", "tags": []}, {"token": "you", "tags": []}, {"token": "so", "tags": []}, {"token": "much", "tags": []}, {"token": "for", "tags": []}, {"token": "helping", "tags": []}, {"token": "me", "tags": []}, {"token": "solve", "tags": []}, {"token": "this", "tags": []}, {"token": "issue", "tags": []}], "feature_contributions": [{"ngram": "thank you", "tfidf": 0.148, "weight": -11.125, "impact": -1.515}, {"ngram": "so much", "tfidf": 0.189, "weight": -6.437, "impact": -1.0354}, {"ngram": "this issue", "tfidf": 0.238, "weight": -4.952, "impact": -0.931}, {"ngram": "so much for", "tfidf": 0.264, "weight": -4.537, "impact": -0.9198}, {"ngram": "for helping me", "tfidf": 0.326, "weight": -2.97, "impact": -0.6099}, {"ngram": "thank you so", "tfidf": 0.271, "weight": -2.594, "impact": -0.4149}, {"ngram": "solve this", "tfidf": 0.304, "weight": -2.355, "impact": -0.3857}, {"ngram": "thank", "tfidf": 0.146, "weight": 1.766, "impact": 0.3852}]}, "afk push mid fast team wp": {"text": "afk push mid fast team wp", "normalized": "afk push mid fast team wp", "lr_toxic_prob": 0.2279, "lr_non_toxic_prob": 0.7721, "svm_toxic_prob": 0.2542, "prediction": "Non-Toxic", "is_toxic": false, "tokens": [{"token": "afk", "tags": ["Slang \u00b7 S"]}, {"token": "push", "tags": ["Slang \u00b7 S"]}, {"token": "mid", "tags": ["Slang \u00b7 S"]}, {"token": "fast", "tags": []}, {"token": "team", "tags": []}, {"token": "wp", "tags": ["Slang \u00b7 S"]}], "feature_contributions": [{"ngram": "mid", "tfidf": 0.477, "weight": -1.872, "impact": -0.5393}, {"ngram": "team", "tfidf": 0.367, "weight": -1.434, "impact": -0.3132}, {"ngram": "fast", "tfidf": 0.444, "weight": -1.308, "impact": -0.2692}, {"ngram": "wp", "tfidf": 0.489, "weight": -1.035, "impact": -0.137}, {"ngram": "push", "tfidf": 0.448, "weight": -0.622, "impact": 0.0383}]}};
 let currentBatch = null;
 let activeItemIndex = 0;
 let currentSourceName = "Direct Input";
@@ -1256,6 +1286,21 @@ function normalizeChatJS(text) {
   s = s.replace(/https?:\/\/\S+|www\.\S+/g, " ");
   s = s.replace(/\s+/g, " ").trim();
   return s;
+}
+
+function unifyPassage(raw) {
+  return String(raw || "").replace(/\s+/g, " ").trim();
+}
+
+function countPassageStats(raw) {
+  const unified = unifyPassage(raw);
+  if (!unified) return { sentences: 0, words: 0 };
+  const sentences = unified.split(/[.!?]+(?:\s+|$)/).map(s => s.trim()).filter(Boolean);
+  const words = unified.match(/\S+/g) || [];
+  return {
+    sentences: Math.max(sentences.length, 1),
+    words: words.length
+  };
 }
 
 function scoreSingleInBrowser(text) {
@@ -1348,23 +1393,23 @@ function scoreSingleInBrowser(text) {
   };
 }
 
-function scoreBatchInBrowser(lines, sourceName) {
-  let clean = (lines || []).map(s => s.trim()).filter(Boolean);
-  if (!clean.length) clean = ["gg ez noob stop feeding mid"];
-  const totalFound = clean.length;
-  clean = clean.slice(0, 200);
-  const items = clean.map(ln => PRECOMPUTED[ln] || scoreSingleInBrowser(ln));
-  const nToxic = items.filter(it => it.is_toxic).length;
-  const nSafe = items.length - nToxic;
-  const meanLr = items.reduce((acc, it) => acc + it.lr_toxic_prob, 0) / items.length;
+function scoreUnifiedInBrowser(rawText, sourceName) {
+  let unified = unifyPassage(rawText);
+  if (!unified) unified = "gg ez noob stop feeding mid";
+  const stats = countPassageStats(unified);
+  const item = window.SLANG_AI_MODEL
+    ? scoreSingleInBrowser(unified)
+    : (PRECOMPUTED[unified] || scoreSingleInBrowser(unified));
   return {
     source_name: sourceName || "Direct Input",
-    total_found: totalFound,
-    analyzed_count: items.length,
-    toxic_count: nToxic,
-    safe_count: nSafe,
-    mean_toxic_prob: Number(meanLr.toFixed(4)),
-    items: items
+    total_found: 1,
+    analyzed_count: 1,
+    sentence_count: stats.sentences,
+    word_count: stats.words,
+    toxic_count: item.is_toxic ? 1 : 0,
+    safe_count: item.is_toxic ? 0 : 1,
+    mean_toxic_prob: item.lr_toxic_prob,
+    items: [item]
   };
 }
 
@@ -1510,19 +1555,17 @@ function bindHorizon3DHover(el) {
   });
 }
 
-function splitLines(raw) {
-  return String(raw || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-}
-
 function updateLineCounter() {
-  const lines = splitLines(document.getElementById('inputText').value);
+  const stats = countPassageStats(document.getElementById('inputText').value);
+  const sLabel = stats.sentences === 1 ? 'SENTENCE' : 'SENTENCES';
+  const wLabel = stats.words === 1 ? 'WORD' : 'WORDS';
   document.getElementById('lineCountIndicator').textContent =
-    `${lines.length || 0} ${lines.length === 1 ? 'LINE' : 'LINES'} QUEUED`;
+    `${stats.sentences} ${sLabel} · ${stats.words} ${wLabel}`;
 }
 
 document.getElementById('inputText').addEventListener('input', () => {
   currentSourceName = "Direct Input";
-  document.getElementById('sourceIndicator').textContent = "DIRECT STREAM · MULTI-LINE ENABLED (ONE UTTERANCE PER LINE)";
+  document.getElementById('sourceIndicator').textContent = "DIRECT INPUT · ALL SENTENCES PREDICTED TOGETHER";
   updateLineCounter();
 });
 
@@ -1572,6 +1615,9 @@ function buildHeroPaperSlices() {
       const clone = orig.cloneNode(true);
       clone.removeAttribute('id');
       clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      if (!clone.classList.contains('view-page')) {
+        clone.style.position = 'absolute';
+      }
       clone.querySelectorAll('.rise, .art-img').forEach(n => {
         n.style.animation = 'none';
         n.style.opacity = '1';
@@ -1607,7 +1653,6 @@ function foldHeroToCompose() {
   buildHeroPaperSlices();
   stage.classList.add('active');
 
-  // Switch underlying view to compose right behind the paper stage
   applyViewSwitch('compose');
   const monolith = document.getElementById('composeMonolith');
   anime.set(monolith, { opacity: 0, scale: 0.9, rotateX: -28, translateY: 40 });
@@ -1621,7 +1666,6 @@ function foldHeroToCompose() {
     }
   });
 
-  // Step 1: Crease and fold the top and bottom thirds inward like a tri-fold paper letter
   tl.add({
     targets: '.paper-strip.strip-top',
     rotateX: [0, -82],
@@ -1649,7 +1693,6 @@ function foldHeroToCompose() {
     duration: 480,
     easing: 'linear'
   }, 0)
-  // Step 2: Folded paper packet tilts, lifts upward in 3D space, and flies away while Compose unfolds underneath
   .add({
     targets: '.paper-packet',
     rotateX: [0, 48],
@@ -1694,8 +1737,8 @@ function loadPresetAndCompose(text) {
 
 function fillPreset(text) {
   document.getElementById('inputText').value = text;
-  currentSourceName = "Preset Stream";
-  document.getElementById('sourceIndicator').textContent = "PRESET STREAM LOADED";
+  currentSourceName = "Preset Passage";
+  document.getElementById('sourceIndicator').textContent = "PRESET LOADED · ALL SENTENCES PREDICTED TOGETHER";
   updateLineCounter();
   if (typeof anime !== 'undefined') {
     anime({
@@ -1706,12 +1749,11 @@ function fillPreset(text) {
   }
 }
 
-function fillMultiLinePreset() {
+function fillMultiSentencePreset() {
   const multi = [
-    "gg ez noob stop feeding mid",
-    "afk push mid fast team wp",
-    "you are a complete idiot and nobody likes you",
-    "thank you so much for helping me solve this issue"
+    "I didn't think the new update would work at first.",
+    "Honestly though, that soundtrack was sick and wasn't bad at all.",
+    "Thank you so much for helping me today, my friend!"
   ].join("\n");
   fillPreset(multi);
 }
@@ -1719,7 +1761,8 @@ function fillMultiLinePreset() {
 function clearComposer() {
   document.getElementById('inputText').value = '';
   currentSourceName = "Direct Input";
-  document.getElementById('fileLabelText').textContent = "Drop or Attach File for Batch Analysis";
+  document.getElementById('sourceIndicator').textContent = "DIRECT INPUT · ALL SENTENCES PREDICTED TOGETHER";
+  document.getElementById('fileLabelText').textContent = "Drop or Attach Text Document";
   updateLineCounter();
 }
 
@@ -1768,12 +1811,11 @@ async function handleUploadedFile(file) {
     if (!resp.ok) throw new Error('Static mode fallback');
     const data = await resp.json();
     currentSourceName = file.name;
-    document.getElementById('fileLabelText').textContent = `${file.name} (${data.lines.length} lines)`;
-    document.getElementById('sourceIndicator').textContent = `FILE INGESTED · ${file.name.toUpperCase()}`;
+    document.getElementById('fileLabelText').textContent = `${file.name} loaded`;
+    document.getElementById('sourceIndicator').textContent = `FILE INGESTED (${file.name.toUpperCase()}) · PREDICTED TOGETHER`;
     document.getElementById('inputText').value = data.lines.join("\n");
     updateLineCounter();
   } catch (err) {
-    // Client-side static hosting fallback for .TXT, .CSV, and .PDF
     const textContent = await file.text();
     let extracted = [];
     if (file.name.toLowerCase().endsWith('.csv')) {
@@ -1790,17 +1832,18 @@ async function handleUploadedFile(file) {
     }
     extracted = extracted.slice(0, 200);
     currentSourceName = file.name;
-    document.getElementById('fileLabelText').textContent = `${file.name} (${extracted.length} lines)`;
-    document.getElementById('sourceIndicator').textContent = `FILE INGESTED · ${file.name.toUpperCase()}`;
+    document.getElementById('fileLabelText').textContent = `${file.name} loaded`;
+    document.getElementById('sourceIndicator').textContent = `FILE INGESTED (${file.name.toUpperCase()}) · PREDICTED TOGETHER`;
     document.getElementById('inputText').value = extracted.join("\n");
     updateLineCounter();
   }
 }
 
 async function triggerAnalyze() {
-  const lines = splitLines(document.getElementById('inputText').value);
+  const rawValue = document.getElementById('inputText').value;
+  const unified = unifyPassage(rawValue);
   if (window.SLANG_AI_MODEL) {
-    currentBatch = scoreBatchInBrowser(lines, currentSourceName);
+    currentBatch = scoreUnifiedInBrowser(unified, currentSourceName);
     activeItemIndex = 0;
     renderBatchResults();
     goToView('results');
@@ -1816,7 +1859,7 @@ async function triggerAnalyze() {
     const resp = await fetch('/api/analyze_batch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lines, source_name: currentSourceName })
+      body: JSON.stringify({ lines: [unified], source_name: currentSourceName })
     });
     currentBatch = await resp.json();
     activeItemIndex = 0;
@@ -1827,34 +1870,20 @@ async function triggerAnalyze() {
   }
 }
 
-function selectBatchItem(idx) {
-  activeItemIndex = idx;
-  renderSingleItem(currentBatch.items[idx], idx);
-  animateResultsEntrance();
-}
-
 function renderBatchResults() {
   if (!currentBatch || !currentBatch.items || !currentBatch.items.length) return;
+  const item = currentBatch.items[0];
+  const stats = countPassageStats(item.text);
   document.getElementById('resSourceName').textContent = currentBatch.source_name;
-  document.getElementById('resTotalLines').textContent = currentBatch.analyzed_count;
-  document.getElementById('resToxicCount').textContent = currentBatch.toxic_count;
-  document.getElementById('resSafeCount').textContent = currentBatch.safe_count;
-
-  renderSingleItem(currentBatch.items[activeItemIndex], activeItemIndex);
+  document.getElementById('resSentenceCount').textContent = currentBatch.sentence_count || stats.sentences;
+  document.getElementById('resWordCount').textContent = currentBatch.word_count || stats.words;
+  renderSingleItem(item);
 }
 
-function renderSingleItem(item, idx) {
+function renderSingleItem(item) {
   const carousel = document.getElementById('lineCarousel');
   carousel.innerHTML = '';
-  currentBatch.items.forEach((it, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'line-node' + (i === idx ? ' active' : '');
-    const snippet = it.text.length > 26 ? it.text.slice(0, 26) + '…' : it.text;
-    btn.innerHTML = `<span class="dot-indicator ${it.is_toxic ? 'dot-toxic' : 'dot-safe'}"></span><span>#${i + 1} ${snippet}</span>`;
-    btn.onclick = () => selectBatchItem(i);
-    carousel.appendChild(btn);
-  });
+  carousel.style.display = 'none';
 
   const lrTarget = item.lr_toxic_prob * 100;
   const svmTarget = item.svm_toxic_prob * 100;
@@ -1912,7 +1941,7 @@ function renderSingleItem(item, idx) {
     horizonContainer.innerHTML = '<div style="font-family:IBM Plex Mono,monospace;font-size:12px;color:var(--dim);padding:12px 0;">No active n-gram weights triggered in vocabulary.</div>';
   } else {
     const maxImpact = Math.max(...contribs.map(c => Math.abs(c.impact)), 0.5);
-    contribs.forEach((c, cIdx) => {
+    contribs.forEach((c) => {
       const row = document.createElement('div');
       row.className = 'horizon-row';
       const isPos = c.impact >= 0;
@@ -1966,6 +1995,8 @@ function renderSingleItem(item, idx) {
     });
   }
 }
+
+updateLineCounter();
 </script>
 </body>
 </html>
